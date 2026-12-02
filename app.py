@@ -98,7 +98,7 @@ QUESTIONS = [
 ]
 
 ITEM_IDS = [q[0] for q in QUESTIONS if q[2] == "agree"]
-TOTAL = len(QUESTIONS) + 1  # + the about-you step
+TOTAL = len(QUESTIONS)  # the about-you step is not counted as a question
 
 st.set_page_config(
     page_title="Loud and Clear",
@@ -115,6 +115,8 @@ st.markdown(
   :root{--bg:#FBF8F4; --surface:#FFFFFF; --fg:#1C1815; --muted:#6E655C; --line:#E4DCD2; --accent:#E0531C; --accent-soft:#FBEADF}
   .stApp{background:var(--bg)}
   header[data-testid="stHeader"]{background:transparent}
+  [data-testid="stDecoration"]{display:none}
+  [data-testid="stToolbar"]{display:none}
   #MainMenu, footer{visibility:hidden}
   .block-container{max-width:680px; padding-top:2.2rem; padding-bottom:4rem}
   html, body, [class*="css"]{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--fg)}
@@ -149,6 +151,26 @@ st.markdown(
   .stTextArea textarea{background:var(--surface); border:1px solid var(--line); border-radius:12px; font-size:1rem; line-height:1.6; color:var(--fg); min-height:170px}
   hr{border-color:var(--line); margin:1.6rem 0 1.2rem}
   .seal{width:60px; height:60px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; margin:1.5rem auto 1.4rem; font-size:26px}
+  [data-testid="stColumn"] .stButton > button{text-align:center; justify-content:center}
+  [data-testid="stColumn"] .stButton > button{padding-left:0; padding-right:0}
+  .stButton > button{min-height:48px}
+  @media (max-width:640px){
+    .block-container{padding-top:1.2rem; padding-bottom:3rem; padding-left:1rem; padding-right:1rem}
+    h1{font-size:1.6rem !important}
+    h2{font-size:1.15rem !important; margin-bottom:1rem !important}
+    .stButton > button{font-size:.95rem; padding:.8rem .9rem; min-height:52px}
+    [data-testid="stColumn"] .stButton > button{font-size:1rem; min-height:46px}
+    .rail{gap:9px; margin-bottom:1.4rem}
+    .brandmark{font-size:.6rem; letter-spacing:.1em}
+    .count{font-size:.68rem}
+    .promise{padding:14px 15px}
+    .promise div{font-size:.88rem}
+    .lead{font-size:1rem}
+    .stTextArea textarea{min-height:140px; font-size:16px}
+    [data-testid="stColumn"]{min-width:0 !important}
+    [data-testid="stHorizontalBlock"]{flex-wrap:nowrap}
+  }
+  [data-testid="stHorizontalBlock"]{gap:.4rem}
 </style>""",
     unsafe_allow_html=True,
 )
@@ -164,11 +186,10 @@ A = st.session_state.answers
 
 
 def answered() -> int:
-    n = 0
-    if all(A.get(k) for k in ("gender", "department", "tenure")):
-        n += 1
-    n += sum(1 for q in QUESTIONS if q[2] != "text" and A.get(q[0]) is not None)
-    if A.get("open", "").strip():
+    n = sum(1 for q in QUESTIONS if q[2] != "text" and A.get(q[0]) is not None)
+    # The free-text question is optional, so it counts as done once answered
+    # or once the respondent has moved past it.
+    if A.get("open", "").strip() or st.session_state.step > len(QUESTIONS):
         n += 1
     return n
 
