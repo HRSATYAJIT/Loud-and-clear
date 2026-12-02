@@ -110,88 +110,46 @@ st.set_page_config(
 # ---------------------------------------------------------------- styling
 
 st.markdown(
-    """
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<style>
-  :root{
-    --bg:#FBF8F4; --surface:#FFFFFF; --fg:#1C1815; --muted:#6E655C;
-    --line:#E4DCD2; --accent:#E0531C; --accent-soft:#FBEADF;
-  }
+    """<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+  :root{--bg:#FBF8F4; --surface:#FFFFFF; --fg:#1C1815; --muted:#6E655C; --line:#E4DCD2; --accent:#E0531C; --accent-soft:#FBEADF}
   .stApp{background:var(--bg)}
   header[data-testid="stHeader"]{background:transparent}
   #MainMenu, footer{visibility:hidden}
   .block-container{max-width:680px; padding-top:2.2rem; padding-bottom:4rem}
-
-  html, body, [class*="css"]{
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    color:var(--fg);
-  }
+  html, body, [class*="css"]{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--fg)}
   h1,h2,h3{font-family:'Archivo','Helvetica Neue',Arial,sans-serif !important}
-  h1{font-weight:700 !important; font-size:2rem !important; letter-spacing:-.02em;
-     line-height:1.15 !important; text-wrap:balance}
-  h2{font-weight:600 !important; font-size:1.35rem !important; letter-spacing:-.01em;
-     line-height:1.3 !important; text-wrap:balance; margin-bottom:1.2rem !important}
-
-  /* progress rail */
+  h1{font-weight:700 !important; font-size:2rem !important; letter-spacing:-.02em; line-height:1.15 !important; text-wrap:balance}
+  h2{font-weight:600 !important; font-size:1.35rem !important; letter-spacing:-.01em; line-height:1.3 !important; text-wrap:balance; margin-bottom:1.2rem !important}
   .rail{display:flex; align-items:center; gap:14px; margin-bottom:2rem}
-  .brandmark{display:flex; align-items:center; gap:8px; font-family:'Archivo',sans-serif;
-    font-weight:700; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
-    color:var(--muted); white-space:nowrap}
-  .brandmark .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .brandmark{display:flex; align-items:center; gap:8px; font-family:'Archivo',sans-serif; font-weight:700; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap}
+  .brandmark .dot{width:9px; height:9px; border-radius:50%; background:var(--accent)}
   .bar{flex:1; height:4px; background:var(--line); border-radius:99px; overflow:hidden; min-width:0}
   .bar span{display:block; height:100%; background:var(--accent); transition:width .3s ease}
-  .count{font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums;
-    white-space:nowrap; text-align:right}
-
-  .eyebrow{font-family:'Archivo',sans-serif; font-size:.68rem; font-weight:600;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem}
-  .theme-tag{display:inline-block; font-family:'Archivo',sans-serif; font-size:.66rem;
-    font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
-    border:1px solid var(--line); border-radius:99px; padding:4px 11px; margin-bottom:1rem}
+  .count{font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+  .eyebrow{font-family:'Archivo',sans-serif; font-size:.68rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem}
+  .theme-tag{display:inline-block; font-family:'Archivo',sans-serif; font-size:.66rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:4px 11px; margin-bottom:1rem}
   .muted{color:var(--muted); font-size:.95rem; line-height:1.55}
   .lead{font-size:1.05rem; color:var(--fg); margin-bottom:1.2rem}
-
-  .promise{background:var(--surface); border:1px solid var(--line); border-radius:14px;
-    padding:18px 20px; margin:1.4rem 0}
-  .promise div{display:flex; gap:11px; align-items:flex-start; font-size:.92rem;
-    color:var(--muted); line-height:1.5; margin-bottom:10px}
+  .promise{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:1.4rem 0}
+  .promise div{display:flex; gap:11px; align-items:flex-start; font-size:.92rem; color:var(--muted); line-height:1.5; margin-bottom:10px}
   .promise div:last-child{margin-bottom:0}
-  .promise .tick{flex:none; width:19px; height:19px; border-radius:50%;
-    background:var(--accent-soft); color:var(--accent); display:grid; place-items:center;
-    font-size:11px; font-weight:700}
-
-  /* option buttons */
-  .stButton > button{
-    width:100%; text-align:left; justify-content:flex-start;
-    background:var(--surface); color:var(--fg);
-    border:1px solid var(--line); border-radius:11px;
-    padding:.85rem 1.05rem; font-weight:400; font-size:1rem;
-    transition:border-color .14s, background .14s;
-  }
+  .promise .tick{flex:none; width:19px; height:19px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-size:11px; font-weight:700}
+  .stButton > button{width:100%; text-align:left; justify-content:flex-start; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:11px; padding:.85rem 1.05rem; font-weight:400; font-size:1rem; transition:border-color .14s, background .14s}
   .stButton > button:hover{border-color:var(--accent); background:var(--surface); color:var(--fg)}
   .stButton > button:focus:not(:active){border-color:var(--accent); color:var(--fg)}
-  .stButton > button[kind="primary"]{
-    background:var(--accent); border-color:var(--accent); color:#fff;
-    text-align:center; justify-content:center; font-weight:600;
-  }
-  .stButton > button[kind="primary"]:hover{background:var(--accent); opacity:.9; color:#fff}
-  .stButton > button[kind="tertiary"]{
-    background:none; border:none; color:var(--muted); text-align:center;
-    justify-content:center; font-size:.9rem;
-  }
+  .stButton > button[kind="primary"]{background:var(--accent-soft); border-color:var(--accent); color:var(--fg); text-align:left; justify-content:flex-start; font-weight:500}
+  .stButton > button[kind="primary"]:hover{background:var(--accent-soft); border-color:var(--accent); color:var(--fg)}
+  [data-testid="stColumn"] .stButton > button[kind="primary"]{background:var(--accent); border-color:var(--accent); color:#fff; text-align:center; justify-content:center; font-weight:600}
+  [data-testid="stColumn"] .stButton > button[kind="primary"]:hover{background:var(--accent); opacity:.9; color:#fff}
+  .stButton > button[kind="tertiary"]{background:none; border:none; color:var(--muted); text-align:center; justify-content:center; font-size:.9rem}
   .stButton > button[kind="tertiary"]:hover{color:var(--fg)}
-
-  .stTextArea textarea{
-    background:var(--surface); border:1px solid var(--line); border-radius:12px;
-    font-size:1rem; line-height:1.6; color:var(--fg); min-height:170px;
-  }
+  .stButton > button:disabled, .stButton > button[kind="primary"]:disabled{background:var(--line); border-color:var(--line); color:var(--muted); opacity:1; cursor:not-allowed}
+  .stButton > button:disabled:hover{background:var(--line); border-color:var(--line); color:var(--muted)}
+  .stTextArea textarea{background:var(--surface); border:1px solid var(--line); border-radius:12px; font-size:1rem; line-height:1.6; color:var(--fg); min-height:170px}
   hr{border-color:var(--line); margin:1.6rem 0 1.2rem}
-
-  .seal{width:60px;height:60px;border-radius:50%;background:var(--accent-soft);
-    color:var(--accent); display:grid; place-items:center; margin:1.5rem auto 1.4rem;
-    font-size:26px}
-</style>
-""",
+  .seal{width:60px; height:60px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; margin:1.5rem auto 1.4rem; font-size:26px}
+</style>""",
     unsafe_allow_html=True,
 )
 
@@ -351,12 +309,12 @@ def screen_question(idx: int):
             for n, col in zip(range(row_start, min(row_start + 6, 11)), cols):
                 with col:
                     if st.button(
-                        f"**{n}**" if A.get(qid) == n else str(n),
+                        str(n),
                         key=f"nps_{n}",
                         type="primary" if A.get(qid) == n else "secondary",
                     ):
                         A[qid] = n
-                        go(idx + 1)
+                        st.rerun()
 
     elif kind == "agree":
         for i, label in enumerate(AGREE, start=1):
@@ -364,10 +322,10 @@ def screen_question(idx: int):
             if st.button(
                 ("● " if chosen else "○ ") + label,
                 key=f"{qid}_{i}",
-                type="secondary",
+                type="primary" if chosen else "secondary",
             ):
                 A[qid] = i
-                go(idx + 1)
+                st.rerun()
 
     else:  # free text
         st.markdown(
@@ -393,9 +351,16 @@ def screen_question(idx: int):
             if st.button("Review and submit", type="primary", key="to_review"):
                 go(len(QUESTIONS) + 1)
         else:
+            waiting = A.get(qid) is None
             if st.button("Next", type="primary",
-                         disabled=A.get(qid) is None, key=f"next_{qid}"):
+                         disabled=waiting, key=f"next_{qid}"):
                 go(idx + 1)
+            if waiting:
+                st.markdown(
+                    '<p class="muted" style="margin-top:.5rem">'
+                    "Choose an option above, then press Next.</p>",
+                    unsafe_allow_html=True,
+                )
 
 
 def screen_review():
