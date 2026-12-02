@@ -137,12 +137,12 @@ st.markdown(
   .promise div{display:flex; gap:11px; align-items:flex-start; font-size:.92rem; color:var(--muted); line-height:1.5; margin-bottom:10px}
   .promise div:last-child{margin-bottom:0}
   .promise .tick{flex:none; width:19px; height:19px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-size:11px; font-weight:700}
-  .stButton > button{width:100%; text-align:left; justify-content:flex-start; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:11px; padding:.85rem 1.05rem; font-weight:400; font-size:1rem; transition:border-color .14s, background .14s}
+  .stButton > button{width:100%; text-align:left !important; justify-content:flex-start !important; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:11px; padding:.85rem 1.05rem; font-weight:400; font-size:1rem; transition:border-color .14s, background .14s}
   .stButton > button:hover{border-color:var(--accent); background:var(--surface); color:var(--fg)}
   .stButton > button:focus:not(:active){border-color:var(--accent); color:var(--fg)}
-  .stButton > button[kind="primary"]{background:var(--accent-soft); border-color:var(--accent); color:var(--fg); text-align:left; justify-content:flex-start; font-weight:500}
+  .stButton > button[kind="primary"]{background:var(--accent-soft); border-color:var(--accent); color:var(--fg); text-align:left !important; justify-content:flex-start !important; font-weight:500}
   .stButton > button[kind="primary"]:hover{background:var(--accent-soft); border-color:var(--accent); color:var(--fg)}
-  [data-testid="stColumn"] .stButton > button[kind="primary"]{background:var(--accent); border-color:var(--accent); color:#fff; text-align:center; justify-content:center; font-weight:600}
+  [data-testid="stColumn"] .stButton > button[kind="primary"]{background:var(--accent); border-color:var(--accent); color:#fff; text-align:center !important; justify-content:center !important; font-weight:600}
   [data-testid="stColumn"] .stButton > button[kind="primary"]:hover{background:var(--accent); opacity:.9; color:#fff}
   .stButton > button[kind="tertiary"]{background:none; border:none; color:var(--muted); text-align:center; justify-content:center; font-size:.9rem}
   .stButton > button[kind="tertiary"]:hover{color:var(--fg)}
@@ -151,9 +151,14 @@ st.markdown(
   .stTextArea textarea{background:var(--surface); border:1px solid var(--line); border-radius:12px; font-size:1rem; line-height:1.6; color:var(--fg); min-height:170px}
   hr{border-color:var(--line); margin:1.6rem 0 1.2rem}
   .seal{width:60px; height:60px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; margin:1.5rem auto 1.4rem; font-size:26px}
-  [data-testid="stColumn"] .stButton > button{text-align:center; justify-content:center}
+  [data-testid="stColumn"] .stButton > button{text-align:center !important; justify-content:center !important}
   [data-testid="stColumn"] .stButton > button{padding-left:0; padding-right:0}
   .stButton > button{min-height:48px}
+  .stButton, [data-testid="stButton"]{width:100%}
+  [data-testid="stElementContainer"]:has(> [data-testid="stButton"]){width:100%}
+  .stButton > button{width:100%}
+  .stButton > button > div, .stButton > button p{width:100%; text-align:left !important; justify-content:flex-start !important; margin:0}
+  [data-testid="stColumn"] .stButton > button > div, [data-testid="stColumn"] .stButton > button p{text-align:center !important; justify-content:center !important}
   @media (max-width:640px){
     .block-container{padding-top:1.2rem; padding-bottom:3rem; padding-left:1rem; padding-right:1rem}
     h1{font-size:1.6rem !important}
