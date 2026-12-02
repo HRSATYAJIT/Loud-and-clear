@@ -1,0 +1,469 @@
+"""
+Loud and Clear — anonymous head-office survey.
+
+Streamlit front end, Google Sheets as the store. Nothing identifying is
+collected or written: no name, no email, no employee id, no IP address,
+no submission time beyond the date.
+"""
+
+import datetime as dt
+import json
+import random
+
+import streamlit as st
+
+# ---------------------------------------------------------------- config
+
+CYCLE = "2026-12"
+SHEET_NAME = "Loud and Clear responses"
+
+DEPARTMENTS = [
+    "Sales and Growth",
+    "Kiosk",
+    "Finance",
+    "HR",
+    "Operations",
+    "Production | Procurement",
+    "Marketing and Design",
+    "NPD | Quality",
+    "Others",
+]
+TENURE = [
+    "Less than 6 months",
+    "6 months to 1 year",
+    "1 to 2 years",
+    "2 to 4 years",
+    "More than 4 years",
+]
+GENDER = ["Woman", "Man", "Prefer not to say"]
+
+AGREE = [
+    "Strongly disagree",
+    "Disagree",
+    "Neither agree nor disagree",
+    "Agree",
+    "Strongly agree",
+]
+
+QUESTIONS = [
+    ("enps", "The one question", "nps",
+     "How likely are you to recommend GO DESi as a place to work?"),
+
+    ("m1", "Working with my manager", "agree",
+     "My manager gives me feedback that helps me do my job better."),
+    ("m2", "Working with my manager", "agree",
+     "My manager removes obstacles rather than adding them."),
+    ("m3", "Working with my manager", "agree",
+     "I can disagree with my manager without it being held against me."),
+    ("m4", "Working with my manager", "agree",
+     "My manager has spoken with me about my development in the last 90 days."),
+    ("m5", "Working with my manager", "agree",
+     "My manager notices good work when it happens, not only at review time."),
+
+    ("g1", "Growth and career", "agree",
+     "I understand what I need to do to reach the next level here."),
+    ("g2", "Growth and career", "agree",
+     "I have had a real opportunity to learn something new in the last six months."),
+    ("g3", "Growth and career", "agree",
+     "Internal candidates get a fair shot at open roles here."),
+    ("g4", "Growth and career", "agree",
+     "Someone at work is invested in my growth."),
+    ("g5", "Growth and career", "agree",
+     "I can see myself building a career at GO DESi over the next two years."),
+
+    ("r1", "Reward and recognition", "agree",
+     "I understand how my pay is determined."),
+    ("r2", "Reward and recognition", "agree",
+     "Compared with people doing similar work here, I believe I am paid fairly."),
+    ("r3", "Reward and recognition", "agree",
+     "My last performance rating was a fair reflection of my work."),
+    ("r4", "Reward and recognition", "agree",
+     "Recognition here goes to the people who have earned it."),
+    ("r5", "Reward and recognition", "agree",
+     "If I do exceptional work, I am confident it will show up in my reward."),
+
+    ("w1", "Workload and ways of working", "agree",
+     "My workload is manageable in the hours I am expected to work."),
+    ("w2", "Workload and ways of working", "agree",
+     "I have the tools, information and access I need to do my job properly."),
+    ("w3", "Workload and ways of working", "agree",
+     "I can take leave when I need it without a problem."),
+    ("w4", "Workload and ways of working", "agree",
+     "Decisions that affect my work are made quickly enough."),
+    ("w5", "Workload and ways of working", "agree",
+     "I know what the company is trying to achieve this year and how my work connects to it."),
+
+    ("open", "In your own words", "text",
+     "What one change would most improve your experience of working here?"),
+]
+
+ITEM_IDS = [q[0] for q in QUESTIONS if q[2] == "agree"]
+TOTAL = len(QUESTIONS) + 1  # + the about-you step
+
+st.set_page_config(
+    page_title="Loud and Clear",
+    page_icon="◆",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
+
+# ---------------------------------------------------------------- styling
+
+st.markdown(
+    """
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#FBF8F4; --surface:#FFFFFF; --fg:#1C1815; --muted:#6E655C;
+    --line:#E4DCD2; --accent:#E0531C; --accent-soft:#FBEADF;
+  }
+  .stApp{background:var(--bg)}
+  header[data-testid="stHeader"]{background:transparent}
+  #MainMenu, footer{visibility:hidden}
+  .block-container{max-width:680px; padding-top:2.2rem; padding-bottom:4rem}
+
+  html, body, [class*="css"]{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    color:var(--fg);
+  }
+  h1,h2,h3{font-family:'Archivo','Helvetica Neue',Arial,sans-serif !important}
+  h1{font-weight:700 !important; font-size:2rem !important; letter-spacing:-.02em;
+     line-height:1.15 !important; text-wrap:balance}
+  h2{font-weight:600 !important; font-size:1.35rem !important; letter-spacing:-.01em;
+     line-height:1.3 !important; text-wrap:balance; margin-bottom:1.2rem !important}
+
+  /* progress rail */
+  .rail{display:flex; align-items:center; gap:14px; margin-bottom:2rem}
+  .brandmark{display:flex; align-items:center; gap:8px; font-family:'Archivo',sans-serif;
+    font-weight:700; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); white-space:nowrap}
+  .brandmark .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .bar{flex:1; height:4px; background:var(--line); border-radius:99px; overflow:hidden; min-width:0}
+  .bar span{display:block; height:100%; background:var(--accent); transition:width .3s ease}
+  .count{font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums;
+    white-space:nowrap; text-align:right}
+
+  .eyebrow{font-family:'Archivo',sans-serif; font-size:.68rem; font-weight:600;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem}
+  .theme-tag{display:inline-block; font-family:'Archivo',sans-serif; font-size:.66rem;
+    font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+    border:1px solid var(--line); border-radius:99px; padding:4px 11px; margin-bottom:1rem}
+  .muted{color:var(--muted); font-size:.95rem; line-height:1.55}
+  .lead{font-size:1.05rem; color:var(--fg); margin-bottom:1.2rem}
+
+  .promise{background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; margin:1.4rem 0}
+  .promise div{display:flex; gap:11px; align-items:flex-start; font-size:.92rem;
+    color:var(--muted); line-height:1.5; margin-bottom:10px}
+  .promise div:last-child{margin-bottom:0}
+  .promise .tick{flex:none; width:19px; height:19px; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent); display:grid; place-items:center;
+    font-size:11px; font-weight:700}
+
+  /* option buttons */
+  .stButton > button{
+    width:100%; text-align:left; justify-content:flex-start;
+    background:var(--surface); color:var(--fg);
+    border:1px solid var(--line); border-radius:11px;
+    padding:.85rem 1.05rem; font-weight:400; font-size:1rem;
+    transition:border-color .14s, background .14s;
+  }
+  .stButton > button:hover{border-color:var(--accent); background:var(--surface); color:var(--fg)}
+  .stButton > button:focus:not(:active){border-color:var(--accent); color:var(--fg)}
+  .stButton > button[kind="primary"]{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+    text-align:center; justify-content:center; font-weight:600;
+  }
+  .stButton > button[kind="primary"]:hover{background:var(--accent); opacity:.9; color:#fff}
+  .stButton > button[kind="tertiary"]{
+    background:none; border:none; color:var(--muted); text-align:center;
+    justify-content:center; font-size:.9rem;
+  }
+  .stButton > button[kind="tertiary"]:hover{color:var(--fg)}
+
+  .stTextArea textarea{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    font-size:1rem; line-height:1.6; color:var(--fg); min-height:170px;
+  }
+  hr{border-color:var(--line); margin:1.6rem 0 1.2rem}
+
+  .seal{width:60px;height:60px;border-radius:50%;background:var(--accent-soft);
+    color:var(--accent); display:grid; place-items:center; margin:1.5rem auto 1.4rem;
+    font-size:26px}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+# ---------------------------------------------------------------- state
+
+if "step" not in st.session_state:
+    st.session_state.step = -1          # -1 intro, 0 about you, 1..N questions, N+1 review, N+2 done
+if "answers" not in st.session_state:
+    st.session_state.answers = {}
+
+A = st.session_state.answers
+
+
+def answered() -> int:
+    n = 0
+    if all(A.get(k) for k in ("gender", "department", "tenure")):
+        n += 1
+    n += sum(1 for q in QUESTIONS if q[2] != "text" and A.get(q[0]) is not None)
+    if A.get("open", "").strip():
+        n += 1
+    return n
+
+
+def go(step: int):
+    st.session_state.step = step
+    st.rerun()
+
+
+def rail(show_count: bool = True):
+    done = answered()
+    pct = round(done / TOTAL * 100)
+    count = f"{done} / {TOTAL}" if show_count else ""
+    st.markdown(
+        f'<div class="rail">'
+        f'<div class="brandmark"><span class="dot"></span>Loud and Clear</div>'
+        f'<div class="bar"><span style="width:{pct}%"></span></div>'
+        f'<div class="count">{count}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+# ---------------------------------------------------------------- storage
+
+@st.cache_resource(show_spinner=False)
+def _worksheet():
+    """Open the response sheet. Cached so we authenticate once per container."""
+    import gspread
+    from google.oauth2.service_account import Credentials
+
+    creds = Credentials.from_service_account_info(
+        dict(st.secrets["gcp_service_account"]),
+        scopes=["https://www.googleapis.com/auth/spreadsheets"],
+    )
+    client = gspread.authorize(creds)
+    sheet = client.open_by_key(st.secrets["sheet_id"])
+    try:
+        ws = sheet.worksheet("responses")
+    except Exception:
+        ws = sheet.add_worksheet(title="responses", rows=1000, cols=30)
+
+    header = ["submitted_on", "cycle", "gender", "department", "tenure", "enps"] \
+        + ITEM_IDS + ["open_text"]
+    if ws.row_values(1) != header:
+        # gspread 6 takes values first; keywords keep this unambiguous.
+        ws.update(values=[header], range_name="A1")
+    return ws
+
+
+def save() -> bool:
+    """Append one row. Returns False on failure; the caller must not block the
+    respondent either way."""
+    text = (A.get("open") or "").strip()[:4000]
+    row = [
+        dt.date.today().isoformat(),   # date only: a timestamp plus a small
+        CYCLE,                         # department is itself a weak identifier
+        A.get("gender", ""),
+        A.get("department", ""),
+        A.get("tenure", ""),
+        A.get("enps", ""),
+        *[A.get(i, "") for i in ITEM_IDS],
+        text,
+    ]
+    try:
+        _worksheet().append_row(row, value_input_option="RAW")
+        return True
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------- screens
+
+def screen_intro():
+    rail(show_count=False)
+    st.markdown("# Loud and Clear")
+    st.markdown('<p class="lead">22 questions. About 4 minutes. Completely anonymous.</p>',
+                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="promise">'
+        '<div><span class="tick">✓</span><span>No name, no email, no employee ID, no IP address.</span></div>'
+        '<div><span class="tick">✓</span><span>Only gender, department and time at GO DESi.</span></div>'
+        '<div><span class="tick">✓</span><span>Nothing reported below 5 responses.</span></div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    if st.button("Start", type="primary", key="start"):
+        go(0)
+
+
+def screen_about():
+    rail()
+    st.markdown('<span class="theme-tag">About you</span>', unsafe_allow_html=True)
+    st.markdown("## Three questions, so we can see where experience differs.")
+
+    for key, label, options in (
+        ("gender", "Gender", GENDER),
+        ("department", "Department", DEPARTMENTS),
+        ("tenure", "Time at GO DESi", TENURE),
+    ):
+        st.markdown(f'<p class="eyebrow">{label}</p>', unsafe_allow_html=True)
+        for opt in options:
+            chosen = A.get(key) == opt
+            if st.button(
+                ("● " if chosen else "○ ") + opt,
+                key=f"{key}_{opt}",
+                type="secondary",
+            ):
+                A[key] = opt
+                st.rerun()
+        st.markdown("<div style='height:.9rem'></div>", unsafe_allow_html=True)
+
+    st.markdown("---")
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        if st.button("Back", key="about_back", type="tertiary"):
+            go(-1)
+    with c2:
+        ready = all(A.get(k) for k in ("gender", "department", "tenure"))
+        if st.button("Continue", type="primary", disabled=not ready, key="about_next"):
+            go(1)
+
+
+def screen_question(idx: int):
+    qid, theme, kind, text = QUESTIONS[idx - 1]
+    rail()
+    st.markdown(f'<span class="theme-tag">{theme}</span>', unsafe_allow_html=True)
+    st.markdown(f"## {text}")
+
+    if kind == "nps":
+        st.markdown(
+            '<div style="display:flex;justify-content:space-between;'
+            'font-size:.78rem;color:var(--muted);margin-bottom:.5rem">'
+            '<span>0 — Not at all likely</span><span>10 — Extremely likely</span></div>',
+            unsafe_allow_html=True,
+        )
+        for row_start in (0, 6):
+            cols = st.columns(6 if row_start == 0 else 5)
+            for n, col in zip(range(row_start, min(row_start + 6, 11)), cols):
+                with col:
+                    if st.button(
+                        f"**{n}**" if A.get(qid) == n else str(n),
+                        key=f"nps_{n}",
+                        type="primary" if A.get(qid) == n else "secondary",
+                    ):
+                        A[qid] = n
+                        go(idx + 1)
+
+    elif kind == "agree":
+        for i, label in enumerate(AGREE, start=1):
+            chosen = A.get(qid) == i
+            if st.button(
+                ("● " if chosen else "○ ") + label,
+                key=f"{qid}_{i}",
+                type="secondary",
+            ):
+                A[qid] = i
+                go(idx + 1)
+
+    else:  # free text
+        st.markdown(
+            '<p class="muted">Optional, and the answer we read most closely. '
+            "Please don't include names.</p>",
+            unsafe_allow_html=True,
+        )
+        A["open"] = st.text_area(
+            "Your answer",
+            value=A.get("open", ""),
+            placeholder="The one thing I would change is…",
+            label_visibility="collapsed",
+            key="open_text",
+        )
+
+    st.markdown("---")
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        if st.button("Back", key=f"back_{qid}", type="tertiary"):
+            go(idx - 1)
+    with c2:
+        if kind == "text":
+            if st.button("Review and submit", type="primary", key="to_review"):
+                go(len(QUESTIONS) + 1)
+        else:
+            if st.button("Next", type="primary",
+                         disabled=A.get(qid) is None, key=f"next_{qid}"):
+                go(idx + 1)
+
+
+def screen_review():
+    rail()
+    skipped = [(i, q) for i, q in enumerate(QUESTIONS, start=1)
+               if q[2] != "text" and A.get(q[0]) is None]
+
+    st.markdown('<span class="theme-tag">Last step</span>', unsafe_allow_html=True)
+    if skipped:
+        st.markdown(f"## You have {len(skipped)} question"
+                    f"{'s' if len(skipped) > 1 else ''} left.")
+        st.markdown('<p class="muted">You can submit as is. Tap one to go back to it.</p>',
+                    unsafe_allow_html=True)
+        for i, q in skipped[:6]:
+            if st.button(q[3], key=f"skip_{q[0]}", type="secondary"):
+                go(i)
+    else:
+        st.markdown("## That's everything. Ready to submit?")
+        st.markdown(
+            '<p class="muted">Once submitted, answers can\'t be traced back to you — '
+            "which also means they can't be edited or withdrawn.</p>",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("---")
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        if st.button("Back", key="review_back", type="tertiary"):
+            go(len(QUESTIONS))
+    with c2:
+        if st.button("Submit anonymously", type="primary", key="submit"):
+            with st.spinner("Submitting…"):
+                st.session_state.saved = save()
+            st.session_state.answers = {}
+            go(len(QUESTIONS) + 2)
+
+
+def screen_done():
+    rail(show_count=False)
+    st.markdown('<div class="seal">✓</div>', unsafe_allow_html=True)
+    st.markdown("# Heard. Thank you.")
+    st.markdown('<p class="lead">Nothing identifying was recorded with it.</p>',
+                unsafe_allow_html=True)
+    if st.session_state.get("saved") is False:
+        st.markdown(
+            '<p class="muted">We hit a problem saving this one. Please tell People '
+            "& Culture that the survey showed a save error, without saying what you "
+            "answered.</p>",
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            '<p class="muted">We\'ll come back to everyone with what the results '
+            "said and what we're doing about it.</p>",
+            unsafe_allow_html=True,
+        )
+
+
+# ---------------------------------------------------------------- router
+
+step = st.session_state.step
+if step == -1:
+    screen_intro()
+elif step == 0:
+    screen_about()
+elif step <= len(QUESTIONS):
+    screen_question(step)
+elif step == len(QUESTIONS) + 1:
+    screen_review()
+else:
+    screen_done()

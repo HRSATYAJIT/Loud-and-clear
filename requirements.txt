@@ -1,0 +1,3 @@
+streamlit==1.42.0
+gspread==6.1.4
+google-auth==2.38.0
