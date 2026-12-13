@@ -29,76 +29,87 @@ DEPARTMENTS = [
     "Others",
 ]
 TENURE = [
-    "Less than 6 months",
-    "6 months to 1 year",
-    "1 to 2 years",
-    "2 to 4 years",
-    "More than 4 years",
+    "Less than 1 year",
+    "1\u20133 years",
+    "3\u20135 years",
+    "5+ years",
 ]
-GENDER = ["Woman", "Man", "Prefer not to say"]
+GENDER = ["Male", "Female", "Prefer not to say"]
+LOCATION = ["Bangalore HQ", "Factory", "Field Sales"]
 
+# Four points, no midpoint — matching last year's scale exactly. Adding a
+# neutral option would shift every distribution and break the trend.
 AGREE = [
-    "Strongly disagree",
+    "Strongly Disagree",
     "Disagree",
-    "Neither agree nor disagree",
     "Agree",
-    "Strongly agree",
+    "Strongly Agree",
 ]
 
+# (id, theme, type, text)
+# "carried" items are worded exactly as in the 2025 survey. Do not reword
+# them: the whole point of this instrument is year-on-year comparability.
 QUESTIONS = [
     ("enps", "The one question", "nps",
-     "How likely are you to recommend GO DESi as a place to work?"),
+     "On a scale of 0\u201310, how likely are you to recommend GO DESi as a "
+     "great place to work to your friends or family?"),
 
-    ("m1", "Working with my manager", "agree",
-     "My manager gives me feedback that helps me do my job better."),
-    ("m2", "Working with my manager", "agree",
-     "My manager removes obstacles rather than adding them."),
-    ("m3", "Working with my manager", "agree",
-     "I can disagree with my manager without it being held against me."),
-    ("m4", "Working with my manager", "agree",
-     "My manager has spoken with me about my development in the last 90 days."),
-    ("m5", "Working with my manager", "agree",
-     "My manager notices good work when it happens, not only at review time."),
+    ("c1", "Direction and clarity", "agree",
+     "I clearly understand how my daily targets contribute to GO DESi's overall business growth."),
+    ("c2", "Direction and clarity", "agree",
+     "Changes in company strategy or product direction are communicated to my team clearly and on time."),
+    ("c3", "Direction and clarity", "agree",
+     "I take pride in the quality of GO DESi products we manufacture and sell."),
+    ("c4", "Direction and clarity", "agree",
+     "My daily responsibilities and KPIs are clearly defined."),
 
-    ("g1", "Growth and career", "agree",
-     "I understand what I need to do to reach the next level here."),
-    ("g2", "Growth and career", "agree",
-     "I have had a real opportunity to learn something new in the last six months."),
-    ("g3", "Growth and career", "agree",
-     "Internal candidates get a fair shot at open roles here."),
-    ("g4", "Growth and career", "agree",
-     "Someone at work is invested in my growth."),
-    ("g5", "Growth and career", "agree",
-     "I can see myself building a career at GO DESi over the next two years."),
+    ("e1", "Tools and ways of working", "agree",
+     "I am provided with the tools and technology needed to hit my targets efficiently."),
+    ("e2", "Tools and ways of working", "agree",
+     "Internal processes help me move faster rather than create bottlenecks."),
+    ("e3", "Tools and ways of working", "agree",
+     "Different departments collaborate well to solve problems."),
+    ("e4", "Tools and ways of working", "agree",
+     "The operational pace allows a sustainable work-life balance."),
 
-    ("r1", "Reward and recognition", "agree",
+    ("l1", "Manager and leadership", "agree",
+     "My direct supervisor provides actionable feedback that helps me perform better."),
+    ("l2", "Manager and leadership", "agree",
+     "Hard work and hitting targets are recognized by leadership."),
+    ("l3", "Manager and leadership", "agree",
+     "My supervisor treats me with respect and cares about my well-being."),
+    ("l4", "Manager and leadership", "agree",
+     "I am trusted to make decisions to solve problems in my day-to-day work."),
+    ("l5", "Manager and leadership", "agree",
+     "I feel safe reporting problems or mistakes without fear of retaliation."),
+
+    ("g1", "Growth and reward", "agree",
+     "I see a clear path for career growth and earning potential at GO DESi."),
+    ("g2", "Growth and reward", "agree",
+     "I get opportunities to learn new skills relevant to my role."),
+
+    # --- NEW IN 2026 (no 2025 baseline) ---
+    ("n1", "Growth and reward", "agree",
      "I understand how my pay is determined."),
-    ("r2", "Reward and recognition", "agree",
+    ("n2", "Growth and reward", "agree",
      "Compared with people doing similar work here, I believe I am paid fairly."),
-    ("r3", "Reward and recognition", "agree",
-     "My last performance rating was a fair reflection of my work."),
-    ("r4", "Reward and recognition", "agree",
-     "Recognition here goes to the people who have earned it."),
-    ("r5", "Reward and recognition", "agree",
-     "If I do exceptional work, I am confident it will show up in my reward."),
+    ("n3", "Growth and reward", "agree",
+     "I can see myself working at GO DESi two years from now."),
 
-    ("w1", "Workload and ways of working", "agree",
-     "My workload is manageable in the hours I am expected to work."),
-    ("w2", "Workload and ways of working", "agree",
-     "I have the tools, information and access I need to do my job properly."),
-    ("w3", "Workload and ways of working", "agree",
-     "I can take leave when I need it without a problem."),
-    ("w4", "Workload and ways of working", "agree",
-     "Decisions that affect my work are made quickly enough."),
-    ("w5", "Workload and ways of working", "agree",
-     "I know what the company is trying to achieve this year and how my work connects to it."),
-
-    ("open", "In your own words", "text",
-     "What one change would most improve your experience of working here?"),
+    ("keep", "In your own words", "text",
+     "What is the ONE thing GO DESi should protect and NEVER change?"),
+    ("fix", "In your own words", "text",
+     "What is the one bottleneck or recurring problem we must fix immediately?"),
 ]
 
+# Items with a 2025 baseline, for the year-on-year comparison.
+CARRIED = {"enps", "c1", "c2", "c3", "c4", "e1", "e2", "e3", "e4",
+           "l1", "l2", "l3", "l4", "l5", "g1", "g2", "keep", "fix"}
+
+TEXT_IDS = [q[0] for q in QUESTIONS if q[2] == "text"]
 ITEM_IDS = [q[0] for q in QUESTIONS if q[2] == "agree"]
-TOTAL = len(QUESTIONS)  # the about-you step is not counted as a question
+DEMOGRAPHICS = ["department", "tenure", "location", "gender"]
+TOTAL = len(QUESTIONS) + len(DEMOGRAPHICS)  # 2025 counted these as questions too
 
 st.set_page_config(
     page_title="Loud and Clear",
@@ -191,11 +202,18 @@ A = st.session_state.answers
 
 
 def answered() -> int:
-    n = sum(1 for q in QUESTIONS if q[2] != "text" and A.get(q[0]) is not None)
-    # The free-text question is optional, so it counts as done once answered
-    # or once the respondent has moved past it.
-    if A.get("open", "").strip() or st.session_state.step > len(QUESTIONS):
+    n = sum(1 for k in DEMOGRAPHICS if A.get(k))
+    # Gender is optional, as it was in 2025: count it once the respondent has
+    # moved past the about-you step, so skipping it never reads as incomplete.
+    if not A.get("gender") and st.session_state.step > 0:
         n += 1
+    n += sum(1 for q in QUESTIONS if q[2] != "text" and A.get(q[0]) is not None)
+    # The free-text questions are optional, so each counts as done once
+    # answered or once the respondent has moved past it.
+    for pos, tid in enumerate(TEXT_IDS):
+        step_of = [q[0] for q in QUESTIONS].index(tid) + 1
+        if A.get(tid, "").strip() or st.session_state.step > step_of:
+            n += 1
     return n
 
 
@@ -236,8 +254,8 @@ def _worksheet():
     except Exception:
         ws = sheet.add_worksheet(title="responses", rows=1000, cols=30)
 
-    header = ["submitted_on", "cycle", "gender", "department", "tenure", "enps"] \
-        + ITEM_IDS + ["open_text"]
+    header = ["submitted_on", "cycle", "department", "tenure", "location",
+              "gender", "enps"] + ITEM_IDS + TEXT_IDS
     if ws.row_values(1) != header:
         # gspread 6 takes values first; keywords keep this unambiguous.
         ws.update(values=[header], range_name="A1")
@@ -247,16 +265,16 @@ def _worksheet():
 def save() -> bool:
     """Append one row. Returns False on failure; the caller must not block the
     respondent either way."""
-    text = (A.get("open") or "").strip()[:4000]
     row = [
         dt.date.today().isoformat(),   # date only: a timestamp plus a small
         CYCLE,                         # department is itself a weak identifier
-        A.get("gender", ""),
         A.get("department", ""),
         A.get("tenure", ""),
+        A.get("location", ""),
+        A.get("gender", ""),
         A.get("enps", ""),
         *[A.get(i, "") for i in ITEM_IDS],
-        text,
+        *[(A.get(t) or "").strip()[:4000] for t in TEXT_IDS],
     ]
     try:
         _worksheet().append_row(row, value_input_option="RAW")
@@ -270,7 +288,7 @@ def save() -> bool:
 def screen_intro():
     rail(show_count=False)
     st.markdown("# Loud and Clear")
-    st.markdown('<p class="lead">22 questions. About 4 minutes. Completely anonymous.</p>',
+    st.markdown('<p class="lead">25 questions. About 4 minutes. Completely anonymous.</p>',
                 unsafe_allow_html=True)
     st.markdown(
         '<div class="promise">'
@@ -287,12 +305,14 @@ def screen_intro():
 def screen_about():
     rail()
     st.markdown('<span class="theme-tag">About you</span>', unsafe_allow_html=True)
-    st.markdown("## Three questions, so we can see where experience differs.")
+    st.markdown("## Four questions, so we can see where experience differs.")
 
+    # Same four, in the same order, as the 2025 survey.
     for key, label, options in (
-        ("gender", "Gender", GENDER),
-        ("department", "Department", DEPARTMENTS),
-        ("tenure", "Time at GO DESi", TENURE),
+        ("department", "Which department do you work in?", DEPARTMENTS),
+        ("tenure", "How long have you been with GO DESi?", TENURE),
+        ("location", "Where are you primarily based?", LOCATION),
+        ("gender", "Gender (optional)", GENDER),
     ):
         st.markdown(f'<p class="eyebrow">{label}</p>', unsafe_allow_html=True)
         for opt in options:
@@ -312,7 +332,7 @@ def screen_about():
         if st.button("Back", key="about_back", type="tertiary"):
             go(-1)
     with c2:
-        ready = all(A.get(k) for k in ("gender", "department", "tenure"))
+        ready = all(A.get(k) for k in ("department", "tenure", "location"))
         if st.button("Continue", type="primary", disabled=not ready, key="about_next"):
             go(1)
 
@@ -359,12 +379,12 @@ def screen_question(idx: int):
             "Please don't include names.</p>",
             unsafe_allow_html=True,
         )
-        A["open"] = st.text_area(
+        A[qid] = st.text_area(
             "Your answer",
-            value=A.get("open", ""),
-            placeholder="The one thing I would change is…",
+            value=A.get(qid, ""),
+            placeholder="In a sentence or two…",
             label_visibility="collapsed",
-            key="open_text",
+            key=f"text_{qid}",
         )
 
     st.markdown("---")
@@ -374,8 +394,12 @@ def screen_question(idx: int):
             go(idx - 1)
     with c2:
         if kind == "text":
-            if st.button("Review and submit", type="primary", key="to_review"):
-                go(len(QUESTIONS) + 1)
+            # Only the LAST question goes to review; the first free-text
+            # question must still advance to the second one.
+            last = idx == len(QUESTIONS)
+            label = "Review and submit" if last else "Next"
+            if st.button(label, type="primary", key=f"to_next_{qid}"):
+                go(idx + 1)
         else:
             waiting = A.get(qid) is None
             if st.button("Next", type="primary",
