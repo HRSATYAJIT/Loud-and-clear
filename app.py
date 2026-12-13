@@ -312,7 +312,7 @@ def screen_about():
         ("department", "Which department do you work in?", DEPARTMENTS),
         ("tenure", "How long have you been with GO DESi?", TENURE),
         ("location", "Where are you primarily based?", LOCATION),
-        ("gender", "Gender (optional)", GENDER),
+        ("gender", "Gender (Optional)", GENDER),
     ):
         st.markdown(f'<p class="eyebrow">{label}</p>', unsafe_allow_html=True)
         for opt in options:
